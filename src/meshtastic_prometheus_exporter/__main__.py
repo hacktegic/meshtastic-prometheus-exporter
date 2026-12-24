@@ -17,6 +17,7 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
+
 import json
 import logging
 import os
@@ -90,7 +91,7 @@ config = {
     "mqtt_password": os.environ.get("MQTT_PASSWORD"),
     "mqtt_topic": os.environ.get("MQTT_TOPIC", "msh/EU_433/#"),
     "prometheus_server_addr": os.environ.get("PROMETHEUS_SERVER_ADDR", "0.0.0.0"),
-    "prometheus_server_port": os.environ.get("PROMETHEUS_SERVER_PORT", 9464),
+    "prometheus_server_port": int(os.environ.get("PROMETHEUS_SERVER_PORT", 9464)),
     "log_level": os.environ.get("LOG_LEVEL", "INFO"),
     "log_color": os.environ.get("LOG_COLOR", True),
     "flood_expire_time": int(os.environ.get("FLOOD_EXPIRE_TIME", 10 * 60)),
