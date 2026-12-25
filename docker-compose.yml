@@ -30,7 +30,7 @@ services:
     networks:
       - mesh-bridge
   exporter:
-    image: ghcr.io/hacktegic/meshtastic-prometheus-exporter:2.7
+    image: ghcr.io/hacktegic/meshtastic-prometheus-exporter:2.8
     restart: unless-stopped
     environment:
       - MESHTASTIC_INTERFACE=MQTT
