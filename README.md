@@ -105,6 +105,18 @@ scrape_configs:
       - targets: ["host.docker.internal:9464"]
 ```
 
+### Additional telemetry metrics
+
+The exporter reports the newer telemetry groups (`localStats`,
+`trafficManagementStats`, `hostMetrics`, `healthMetrics`) and the additional fields
+in the `environmentMetrics`/`powerMetrics` groups (per-channel ADC and 1-wire
+readings, rain/soil/wind/lux/lightning sensors, power channels 4-8) automatically.
+
+This is fully backwards compatible: each field is only read when present, so messages
+that omit them (older firmware, other protobuf versions, partial telemetry) simply
+produce no sample instead of an error. See [SUPPORTED_METRICS.md](SUPPORTED_METRICS.md)
+for the full list.
+
 ## Installation using helm
 
 Coming soon.
