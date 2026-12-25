@@ -1,17 +1,17 @@
 version: "3"
 
 volumes:
-    prometheus_data:
-    grafana_data:
+  prometheus_data:
+  grafana_data:
 
 services:
   prometheus:
     image: prom/prometheus:v3.17.0
     restart: unless-stopped
     ports:
-      - "127.0.0.1:9090:9090"
+      - "0.0.0.0:9090:9090"
     extra_hosts:
-          - "host.docker.internal:host-gateway"
+      - "host.docker.internal:host-gateway"
     volumes:
       - prometheus_data:/prometheus
       - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml
