@@ -203,13 +203,23 @@ def on_meshtastic_mesh_packet(packet):
     if packet.get("id", None) is None:
         return
 
+    # A packet may arrive without a decoded payload variant (neither `decoded`
+    # nor `encrypted` is present), e.g. when it could not be unpacked. There is
+    # no portnum to route on in that case, so skip it.
+    decoded = packet.get("decoded")
+    if not decoded or "portnum" not in decoded:
+        logger.info(
+            f"Skipping packet {packet['id']} without a decoded payload or portnum"
+        )
+        return
+
     # Use the packet id as the cache key for deduplication
     unique = cache.setdefault(str(packet["id"]), True)
     if not unique:
         logger.info(f"Skipping duplicate packet {packet['id']}")
         return
 
-    source = packet["decoded"].get("source", packet["from"])
+    source = decoded.get("source", packet["from"])
 
     source_long_name = get_decoded_node_metadata_from_cache(cache, source, "long_name")
     source_short_name = get_decoded_node_metadata_from_cache(
@@ -242,14 +252,14 @@ def on_meshtastic_mesh_packet(packet):
             "to_long_name": to_long_name,
             "to_short_name": to_short_name,
             "channel": packet.get("channel", 0),
-            "type": packet["decoded"]["portnum"],
+            "type": decoded["portnum"],
             "hop_limit": packet.get("hopLimit", "unknown"),
             "want_ack": packet.get("wantAck", "unknown"),
             "delayed": packet.get("delayed", "unknown"),
             "via_mqtt": packet.get("viaMqtt", "false"),
         },
     )
-    if packet["decoded"]["portnum"] == "NODEINFO_APP":
+    if decoded["portnum"] == "NODEINFO_APP":
         on_meshtastic_nodeinfo_app(cache, packet)
     else:
         known_source = (
@@ -263,10 +273,10 @@ def on_meshtastic_mesh_packet(packet):
             )
             return
 
-    if packet["decoded"]["portnum"] == "TELEMETRY_APP":
+    if decoded["portnum"] == "TELEMETRY_APP":
         on_meshtastic_telemetry_app(packet, source_long_name, source_short_name)
 
-    if packet["decoded"]["portnum"] == "NEIGHBORINFO_APP":
+    if decoded["portnum"] == "NEIGHBORINFO_APP":
         on_meshtastic_neighborinfo_app(
             cache, packet, source_long_name, source_short_name
         )

@@ -83,6 +83,34 @@ def test_nodeinfo_with_raw_payload_is_processed(mocker: MockerFixture):
     ) == ("Strauss1975")
 
 
+def test_packet_without_decoded_is_ignored(mocker: MockerFixture):
+    """A packet with neither a decoded nor encrypted payload must not raise."""
+    mock_add = mocker.patch.object(exporter.meshtastic_mesh_packets_total, "add")
+
+    packet = {
+        "from": 1819554488,
+        "to": 4294967295,
+        "id": 3896942666,
+        "rxTime": 1770884246,
+        "rxSnr": -19.75,
+        "rxRssi": -128,
+        "hopStart": 3,
+        "relayNode": 184,
+    }
+    exporter.on_meshtastic_mesh_packet(packet)
+
+    mock_add.assert_not_called()
+
+
+def test_packet_with_decoded_but_no_portnum_is_ignored(mocker: MockerFixture):
+    mock_add = mocker.patch.object(exporter.meshtastic_mesh_packets_total, "add")
+
+    packet = {"from": 7, "to": 0, "id": 2, "decoded": {"source": 7}}
+    exporter.on_meshtastic_mesh_packet(packet)
+
+    mock_add.assert_not_called()
+
+
 def test_nodeinfo_without_user_or_payload_is_ignored(mocker: MockerFixture):
     mock_set = mocker.patch.object(
         exporter.meshtastic_node_info_last_heard_timestamp_seconds, "set"
