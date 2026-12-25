@@ -22,7 +22,7 @@ dependencies = [
   "opentelemetry-exporter-prometheus==0.67b2",
   "opentelemetry-sdk==1.46.2",
   "paho-mqtt==2.2.0",
-  "cachetools==6.2.4",
+  "cachetools==7.3.6",
   "meshtastic==2.7.11",
   "Pypubsub==4.0.7",
   "sentry-sdk==3.1.0",
